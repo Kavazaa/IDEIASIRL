@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Ideias IRL</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Custom scrollbar for better aesthetics */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b; /* slate-800 */
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #4f46e5; /* indigo-600 */
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6366f1; /* indigo-500 */
+        }
+        .idea-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-200 antialiased">
+
+    <!-- Background Gradient Blobs -->
+    <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10">
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-purple-600 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-pulse"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-indigo-600 rounded-full mix-blend-screen filter blur-3xl opacity-20 animate-pulse animation-delay-4000"></div>
+        <div class="absolute top-10 right-10 w-72 h-72 bg-pink-600 rounded-full mix-blend-screen filter blur-3xl opacity-10 animate-pulse animation-delay-2000"></div>
+    </div>
+
+    <div class="container mx-auto px-4 py-8">
+
+        <!-- Header Section -->
+        <header class="text-center my-8 md:my-12">
+            <h1 class="text-4xl md:text-6xl font-black tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-indigo-400">Gerador de Ideias IRL</h1>
+            <p class="text-slate-400 mt-4 text-lg">Sua fonte de inspiração para aventuras na vida real.</p>
+        </header>
+
+        <!-- Random Idea Generator Button -->
+        <div class="text-center mb-12">
+            <button id="randomIdeaBtn" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 px-8 rounded-full shadow-lg shadow-indigo-600/30 transform hover:scale-105 transition-all duration-300 ease-in-out">
+                ✨ Me Dê Uma Ideia Aleatória!
+            </button>
+        </div>
+
+        <!-- Ideas Grid -->
+        <main id="ideasContainer" class="space-y-12">
+            <!-- Categories will be injected here by JavaScript -->
+        </main>
+
+    </div>
+
+    <!-- Modal for Random Idea -->
+    <div id="ideaModal" class="fixed inset-0 bg-black bg-opacity-70 backdrop-blur-sm flex items-center justify-center p-4 z-50 hidden">
+        <div class="bg-slate-800 border border-slate-700 rounded-2xl shadow-2xl w-full max-w-md text-center p-8 transform transition-all duration-300 scale-95 opacity-0" id="modalContent">
+            <h2 class="text-2xl font-bold text-indigo-400 mb-4">Sua Próxima Aventura é...</h2>
+            <p id="randomIdeaText" class="text-xl text-white mb-6"></p>
+            <button id="closeModalBtn" class="bg-slate-600 hover:bg-slate-700 text-white font-bold py-2 px-6 rounded-full transition-colors">Fechar</button>
+        </div>
+    </div>
+
+    <script>
+        // Data structure containing all ideas categorized
+        const ideasData = {
+            "Gastronomia & Bebidas": [
+                "Ir em um restaurante chique", "Ir em um rodízio (japonês, pizza, etc.)", "Ir em uma hamburgueria", "Ir em um bar de vinhos", "Fazer um piquenique", "Ir a uma festa junina", "Ir a um festival de comida", "Ir a uma cafeteria temática", "Tomar um sorvete/açaí", "Beber com os amigos", "Ir a um bar com música ao vivo"
+            ],
+            "Cultura & Entretenimento": [
+                "Ir ao cinema", "Ir a um show", "Ir a um museu", "Ir a uma exposição de arte", "Ir a um stand-up comedy", "Ir a uma peça de teatro", "Ir a uma livraria e escolher um livro", "Visitar um ponto turístico na sua cidade"
+            ],
+            "Ao Ar Livre & Aventura": [
+                "Viajar para a praia", "Viajar para outra cidade/estado", "Ir a um parque de diversões", "Ir a um parque aquático", "Fazer uma trilha", "Ir a um parque ou praça", "Andar de bicicleta", "Acampar", "Ver o nascer do sol", "Ver o pôr do sol"
+            ],
+            "Vida Noturna & Social": [
+                "Ir para a balada", "Ir a um bar/pub", "Ir a uma festa", "Sair para dançar", "Ir a um karaokê"
+            ],
+            "Esportes & Bem-Estar": [
+                "Ir a um jogo de futebol (ou outro esporte)", "Jogar boliche", "Jogar sinuca", "Fazer uma aula experimental (dança, luta, etc.)", "Ir a um spa/massagem", "Patinar no gelo"
+            ],
+            "Compras & Hobbies": [
+                "Ir ao shopping", "Fazer compras", "Ir a uma feira de artesanato"
+            ],
+            "Gastronomia Criativa": [
+                "Fazer uma aula de culinária (ex: massas, sushi, confeitaria)", "Organizar um jantar temático em casa (ex: noite mexicana, árabe)", "Visitar uma cervejaria artesanal para degustação", "Participar de uma degustação de vinhos ou queijos", "Ir a um 'brunch' de domingo", "Explorar um mercado municipal e provar comidas locais", "Fazer um tour de 'comida de rua' (food trucks, barracas)", "Ir a um bar de coquetelaria e provar drinks autorais", "Visitar uma fazenda ou produtor local (ex: café, orgânicos)", "Tentar cozinhar uma receita complexa que você nunca fez"
+            ],
+            "Cultura & Conhecimento": [
+                "Ir a um planetário ou observatório de estrelas", "Participar de uma noite de jogos de tabuleiro em um café especializado", "Ir a um concerto de orquestra sinfônica ou ópera", "Visitar um jardim botânico ou zoológico", "Fazer um tour histórico a pé pela sua cidade", "Participar de um workshop de artesanato (cerâmica, pintura, marcenaria)", "Ir a um festival de cinema independente", "Participar de um clube do livro", "Assistir a uma palestra ou talk sobre um tema que te interessa", "Visitar um aquário", "Ir a um sebo e passar a tarde garimpando livros usados", "Assistir a uma apresentação de dança (balé, contemporânea)", "Participar de uma noite de microfone aberto para poesia ou música", "Fazer um curso de curta duração (ex: fotografia, primeiros socorros)", "Explorar a arquitetura de prédios históricos da sua região"
+            ],
+            "Ao Ar Livre & Adrenalina": [
+                "Fazer um passeio de caiaque ou stand-up paddle", "Ir a uma parede de escalada indoor", "Andar a cavalo", "Fazer um voo de parapente ou asa-delta", "Participar de uma corrida de rua (5k, 10k)", "Fazer um bate e volta para uma cachoeira próxima", "Alugar uma casa na árvore ou cabana para um fim de semana", "Ir a um drive-in para assistir a um filme", "Fazer um passeio de balão", "Explorar uma gruta ou caverna com um guia", "Aprender a surfar", "Passar o dia em um clube com piscina", "Fazer um tour de bicicleta por uma rota cênica", "Ir pescar em um pesqueiro", "Fazer arvorismo"
+            ],
+            "Bem-Estar & Relaxamento": [
+                "Fazer uma aula de ioga ao ar livre", "Participar de uma sessão de meditação guiada", "Passar uma tarde em uma livraria com um café, sem pressa", "Fazer um 'detox digital' por um dia inteiro", "Montar um quebra-cabeça de 1000 peças", "Cuidar de um jardim ou horta", "Fazer uma massagem relaxante", "Ter um dia de 'spa em casa'", "Passar tempo em silêncio na natureza, apenas observando", "Fazer uma caminhada na praia ao amanhecer"
+            ],
+            "Social & Comunitário": [
+                "Ser voluntário em uma causa que você apoia (abrigo de animais, ONG)", "Organizar uma noite de jogos com amigos em casa", "Ir a um 'escape room' com um grupo", "Participar de um mutirão de limpeza em um parque ou praia", "Fazer uma festa do pijama, como nos velhos tempos", "Doar sangue", "Ir a um jogo de paintball ou laser tag", "Organizar uma troca de roupas ou livros com amigos", "Juntar um grupo para jogar vôlei, futebol ou basquete em um parque", "Visitar amigos ou familiares que moram em outra cidade", "Ir a uma feira de antiguidades ou mercado de pulgas", "Organizar um 'amigo secreto' temático fora de época", "Frequentar um evento da comunidade local (festa de bairro, feira)", "Ir a uma pista de kart", "Participar de um flash mob"
+            ],
+            "Hobbies & Habilidades": [
+                "Fazer uma aula experimental de um instrumento musical", "Aprender um truque de mágica", "Montar um aeromodelo ou drone", "Começar um novo projeto 'faça você mesmo' (DIY)", "Participar de uma oficina de caligrafia ou lettering", "Fazer um curso básico de alguma língua estrangeira", "Aprender a dançar um novo ritmo (salsa, tango, forró)", "Tirar fotos de um tema específico pela cidade (portas, janelas, arte de rua)", "Começar a escrever um diário ou um blog", "Aprender a fazer malabarismo"
+            ],
+            "Pequenos Prazeres & Aventuras Urbanas": [
+                "Andar de transporte público sem rumo, apenas para explorar", "Deixar uma gorjeta generosa para alguém que te atendeu bem", "Comprar flores para você mesmo ou para presentear alguém", "Sentar em um café e observar as pessoas passarem", "Visitar o bairro onde você cresceu", "Experimentar todos os sabores de uma sorveteria que você gosta", "Subir no prédio mais alto da sua cidade para ver a vista", "Fazer uma maratona de filmes de um diretor ou ator específico no cinema", "Tirar um dia de folga no meio da semana só para você", "Redecorar um canto da sua casa", "Conversar com um estranho (com respeito e bom senso)", "Escrever e enviar uma carta ou cartão postal pelo correio", "Fazer um piquenique noturno para observar as estrelas", "Visitar uma loja de discos de vinil", "Ir a um fliperama (arcade)"
+            ],
+            "Luxo & Experiências Únicas": [
+                "Alugar um carro conversível por um dia", "Fazer um test-drive em um carro dos sonhos", "Passar uma noite em um hotel boutique na sua própria cidade", "Contratar um personal chef para cozinhar para você e seus amigos", "Fazer um passeio de helicóptero sobre a sua cidade", "Ir a um leilão de arte ou de carros antigos", "Comprar um ingresso VIP para um show ou evento esportivo", "Fazer uma sessão de fotos profissional", "Participar de um jantar às cegas (no escuro)", "Hospedar-se em um lugar com uma vista incrível, mesmo que por uma noite"
+            ]
+        };
+
+        const ideasContainer = document.getElementById('ideasContainer');
+        const randomIdeaBtn = document.getElementById('randomIdeaBtn');
+        const ideaModal = document.getElementById('ideaModal');
+        const modalContent = document.getElementById('modalContent');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const randomIdeaText = document.getElementById('randomIdeaText');
+
+        // Function to populate the page with ideas
+        function displayIdeas() {
+            let html = '';
+            for (const category in ideasData) {
+                html += `
+                    <section>
+                        <h2 class="text-2xl md:text-3xl font-bold mb-6 border-l-4 border-indigo-500 pl-4">${category}</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                `;
+                ideasData[category].forEach(idea => {
+                    html += `
+                        <div class="idea-card rounded-xl p-6 h-full flex items-center justify-center text-center transform hover:-translate-y-1 transition-transform duration-300">
+                            <p class="text-slate-300">${idea}</p>
+                        </div>
+                    `;
+                });
+                html += `
+                        </div>
+                    </section>
+                `;
+            }
+            ideasContainer.innerHTML = html;
+        }
+
+        // Function to get a random idea
+        function getRandomIdea() {
+            const allIdeas = Object.values(ideasData).flat();
+            const randomIndex = Math.floor(Math.random() * allIdeas.length);
+            return allIdeas[randomIndex];
+        }
+
+        // Event Listeners
+        randomIdeaBtn.addEventListener('click', () => {
+            const idea = getRandomIdea();
+            randomIdeaText.textContent = idea;
+            ideaModal.classList.remove('hidden');
+            // Trigger animation
+            setTimeout(() => {
+                modalContent.classList.remove('scale-95', 'opacity-0');
+            }, 10);
+        });
+
+        closeModalBtn.addEventListener('click', () => {
+            modalContent.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                ideaModal.classList.add('hidden');
+            }, 300); // Match transition duration
+        });
+
+        // Close modal when clicking outside of it
+        ideaModal.addEventListener('click', (e) => {
+            if (e.target === ideaModal) {
+                closeModalBtn.click();
+            }
+        });
+
+        // Initial call to display all ideas when the page loads
+        displayIdeas();
+    </script>
+</body>
+</html>
